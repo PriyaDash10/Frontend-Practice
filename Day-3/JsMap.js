@@ -1,4 +1,5 @@
 const users = new Map();
+//set(),get(),delete(),clear(),has()
 users.set(101, "Priya");
 users.set(102, "Ram");
 users.set(103, "Pabitra");
