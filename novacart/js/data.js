@@ -6,7 +6,7 @@ const products = [
         category: "Beauty",
         price: 9.99,
         rating: 2.6,
-        image: "images/mascara.jpg"
+        image: "assets/mascara.jpg"
     },
 
     {
@@ -16,7 +16,7 @@ const products = [
         category: "Beauty",
         price: 19.99,
         rating: 2.9,
-        image: "images/eyeshadow.jpg"
+        image: "assets/eyeshadow.jpg"
     },
 
     {
@@ -26,7 +26,7 @@ const products = [
         category: "Beauty",
         price: 14.99,
         rating: 4.6,
-        image: "images/powder.jpg"
+        image: "assets/powder.jpg"
     },
 
     {
@@ -36,6 +36,6 @@ const products = [
         category: "Beauty",
         price: 12.99,
         rating: 4.4,
-        image: "images/lipstick.jpg"
+        image: "assets/lipstick.jpg"
     }
 ];
