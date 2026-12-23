@@ -1,192 +1,375 @@
-
 const productContainer = document.getElementById("product-container");
+//dashboard elements
 
-// Dashboard elements
 const visibleProducts = document.getElementById("visibleProducts");
 const totalCategories = document.getElementById("totalCategories");
 const averagePrice = document.getElementById("averagePrice");
 
-// Filter elements
+//filter elements
+
 const searchInput = document.getElementById("searchInput");
 const categoryFilter = document.getElementById("categoryFilter");
 const sortOption = document.getElementById("sortOption");
 const refreshBtn = document.getElementById("refreshBtn");
 
+//crud elements
 
-// 1. Load categories dynamically
+const addProductButton = document.getElementById("addProductButton");
+const productFormSection = document.getElementById("productFormSection");
+const productForm = document.getElementById("productForm");
+const formTitle = document.getElementById("formTitle");
+const cancelProductButton = document.getElementById("cancelProductButton");
+
+const productBrand = document.getElementById("productBrand");
+const productTitle = document.getElementById("productTitle");
+const productCategory = document.getElementById("productCategory");
+const productPrice = document.getElementById("productPrice");
+const productRating = document.getElementById("productRating");
+const productImage = document.getElementById("productImage");
+
+const closeProductForm = document.getElementById("closeProductForm");
+
+let editingProductId = null;
+
+//load categories dynamically
+
 function loadCategories() {
+  const selectedCategory = categoryFilter.value;
 
-    const categories = new Set(
-        products.map(function (product) {
-            return product.category;
-        })
-    );
+  //clearing old options to prevent duplicate
+  categoryFilter.innerHTML = `<option value="all">All categories</option>`;
 
-    categories.forEach(function (category) {
+  const categories = new Set(
+    products.map(function (product) {
+      return product.category;
+    }),
+  );
+  categories.forEach(function (category) {
+    const option = document.createElement("option");
 
-        const option = document.createElement("option");
+    option.value = category;
+    option.textContent = category;
 
-        option.value = category;
-        option.textContent = category;
+    categoryFilter.appendChild(option);
+  });
+  totalCategories.textContent = categories.size;
 
-        categoryFilter.appendChild(option);
-    });
-
-    totalCategories.textContent = categories.size;
+  //keeping the selected category if it still exists
+  categoryFilter.value = categories.has(selectedCategory)
+    ? selectedCategory
+    : "all";
 }
 
-
-// 2. Update dashboard
+//update dashboard
 function updateDashboard(productList) {
+  //total visible products
+  visibleProducts.textContent = productList.length;
 
-    visibleProducts.textContent = productList.length;
+  //calculate total price
+  const totalPrice = productList.reduce(function (total, product) {
+    return total + product.price;
+  }, 0);
 
-    const totalPrice = products.reduce(function (total, product) {
-        return total + product.price;
-    }, 0);
-
-    const average = products.length > 0
-        ? totalPrice / products.length
-        : 0;
-
-    averagePrice.textContent = average.toFixed(2);
+  //calculate average price
+  const average = productList.length > 0 ? totalPrice / productList.length : 0;
+  averagePrice.textContent = average.toFixed(2);
 }
 
+//display products
 
-// 3. Display products
 function displayProducts(productList) {
+  productContainer.innerHTML = "";
+  updateDashboard(productList);
 
-    productContainer.innerHTML = "";
+  if (productList.length === 0) {
+    productContainer.textContent = "No products found";
+    return;
+  }
+  productList.forEach(function (product) {
+    const card = document.createElement("div");
+    card.classList.add("product-card");
 
-    updateDashboard(productList);
+    //product image
+    const image = document.createElement("img");
+    image.src = product.image;
+    image.alt = product.title;
 
-    if (productList.length === 0) {
-        productContainer.textContent = "No products found.";
-        return;
-    }
+    //product brand
+    const brand = document.createElement("p");
+    brand.textContent = product.brand;
 
-    productList.forEach(function (product) {
+    //product title
+    const title = document.createElement("h3");
+    title.textContent = product.title;
 
-        const card = document.createElement("div");
-        card.classList.add("product-card");
+    //category
+    const category = document.createElement("p");
+    category.textContent = product.category;
 
-        const image = document.createElement("img");
-        image.src = product.image;
-        image.alt = product.title;
+    //product price
+    const price = document.createElement("h2");
+    price.textContent = `$${product.price.toFixed(2)}`;
 
-        const brand = document.createElement("p");
-        brand.textContent = product.brand;
+    //Rating
+    const rating = document.createElement("p");
+    rating.textContent = `${product.rating}`;
 
-        const title = document.createElement("h3");
-        title.textContent = product.title;
+    //add to cart button
+    const addButton = document.createElement("button");
+    addButton.textContent = "Add to cart";
+    addButton.classList.add("add-to-cart");
+    addButton.dataset.id = product.id;
 
-        const price = document.createElement("h2");
-        price.textContent = `$${product.price}`;
+    //edit button
+    const editButton = document.createElement("button");
+    editButton.textContent = "Edit";
+    editButton.classList.add("edit-product");
+    editButton.dataset.id = product.id;
 
-        const addButton = document.createElement("button");
-        addButton.textContent = "Add to cart";
-        addButton.classList.add("add-to-cart");
-        addButton.dataset.id = product.id;
+    //delete button
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "Delete";
+    deleteButton.classList.add("delete-product");
+    deleteButton.dataset.id = product.id;
 
-        card.appendChild(image);
-        card.appendChild(brand);
-        card.appendChild(title);
-        card.appendChild(price);
-        card.appendChild(addButton);
+    //append elements to card
+    card.appendChild(image);
+    card.appendChild(brand);
+    card.appendChild(title);
+    card.appendChild(price);
+    card.appendChild(addButton); //add to cart button appended
 
-        productContainer.appendChild(card);
-    });
+    card.appendChild(editButton);
+    card.appendChild(deleteButton);
+
+    productContainer.appendChild(card);
+  });
 }
-
-
-// 4. Search, category filter and sorting
 function applyFilters() {
+  const searchValue = searchInput.value.toLowerCase().trim();
+  const selectedCategory = categoryFilter.value;
+  const selectedSort = sortOption.value;
 
-    const searchValue = searchInput.value.toLowerCase().trim();
-    const selectedCategory = categoryFilter.value;
-    const selectedSort = sortOption.value;
+  //search and category filtering
 
-    let filteredProducts = products.filter(function (product) {
+  let filteredProducts = products.filter(function (product) {
+    const matchesSearch =
+      product.title.toLowerCase().includes(searchValue) ||
+      product.brand.toLowerCase().includes(searchValue);
 
-        const matchesSearch =
-            product.title.toLowerCase().includes(searchValue) ||
-            product.brand.toLowerCase().includes(searchValue);
+    const matchesCategory =
+      selectedCategory === "all" || product.category === selectedCategory;
+    return matchesSearch && matchesCategory;
+  });
+  switch (selectedSort) {
+    case "low-high":
+      filteredProducts.sort(function (a, b) {
+        return a.price - b.price;
+      });
+      break;
+    case "high-low":
+      filteredProducts.sort(function (a, b) {
+        return b.price - a.price;
+      });
+      break;
+    case "name":
+      filteredProducts.sort(function (a, b) {
+        return a.title.localeCompare(b.title);
+      });
+      break;
 
-        const matchesCategory =
-            selectedCategory === "all" ||
-            product.category === selectedCategory;
+    case "popular":
+      filteredProducts.sort(function (a, b) {
+        return b.rating - a.rating;
+      });
+      break;
+    case "newest":
+      filteredProducts.sort(function (a, b) {
+        return new Date(b.createdAt) - new Date(a.createdAt);
+      });
+      break;
 
-        return matchesSearch && matchesCategory;
-    });
-
-
-    // Sort products
-    switch (selectedSort) {
-
-        case "low-high":
-            filteredProducts.sort(function (a, b) {
-                return a.price - b.price;
-            });
-            break;
-
-        case "high-low":
-            filteredProducts.sort(function (a, b) {
-                return b.price - a.price;
-            });
-            break;
-
-        case "name":
-            filteredProducts.sort(function (a, b) {
-                return a.title.localeCompare(b.title);
-            });
-            break;
-    }
-
-    displayProducts(filteredProducts);
+    case "relevance":
+    case "default":
+      break;
+  }
+  displayProducts(filteredProducts);
 }
 
+//search event listener
 
-// 5. Search event
 searchInput.addEventListener("input", function () {
-    applyFilters();
+  applyFilters();
 });
 
+//category filter event listener
 
-// 6. Category event
 categoryFilter.addEventListener("change", function () {
-    applyFilters();
+  applyFilters();
 });
 
+//sorting event listener
 
-// 7. Sorting event
 sortOption.addEventListener("change", function () {
-    applyFilters();
+  applyFilters();
 });
 
-
-// 8. Refresh event
+//refresh button
 refreshBtn.addEventListener("click", function () {
-
-    searchInput.value = "";
-    categoryFilter.value = "all";
-    sortOption.value = "default";
-
-    applyFilters();
+  searchInput.value = "";
+  categoryFilter.value = "all";
+  sortOption.value = "default";
+  applyFilters();
 });
 
+//create
+addProductButton.addEventListener("click", function () {
+  editingProductId = null;
 
-// 9. Add to cart event delegation
-productContainer.addEventListener("click", function (event) {
+  productForm.reset();
+  formTitle.textContent = "Add New product";
 
-    if (event.target.classList.contains("add-to-cart")) {
+  productFormSection.hidden = false;
 
-        const productId = Number(event.target.dataset.id);
+  productFormSection.scrollIntoView({
+    behavior: "smooth",
+  });
+});
 
-        addToCart(productId);
+//close form
+
+cancelProductButton.addEventListener("click", function () {
+  productForm.reset();
+  productFormSection.hidden = true;
+  editingProductId = null;
+});
+//create and updatevproduct
+productForm.addEventListener("submit", function (event) {
+  event.preventDefault();
+  const productData = {
+    brand: productBrand.value.trim(),
+    title: productTitle.value.trim(),
+    category: productCategory.value.trim(),
+    price: Number(productPrice.value),
+    rating: Number(productRating.value),
+    image: productImage.value.trim(),
+  };
+  //create
+  if (editingProductId == null) {
+    const newProduct = {
+      id:
+        Math.max(
+          0,
+          ...products.map(function (product) {
+            return product.id;
+          }),
+        ) + 1,
+      ...productData,
+      createdAt: Date.now(),
+    };
+    products.push(newProduct);
+
+    alert("Product added successfully");
+  } else {
+    //update
+
+    const product = products.find(function (item) {
+      return item.id === editingProductId;
+    });
+
+    if (product) {
+      Object.assign(product, productData);
     }
+    alert("Product updated successfully!");
+  }
+
+  //reset form after saving
+  productForm.reset();
+  productFormSection.hidden = true;
+  editingProductId = null;
+
+  loadCategories();
+  applyFilters();
 });
 
+//edit product:open form with existing product details
+function editProduct(productId) {
+  const product = products.find(function (item) {
+    return item.id === productId;
+  });
 
-// Initial setup
+  if (!product) return;
+
+  //store the id of the product being edited
+  editingProductId = productId;
+
+  //fill the form with existing product details
+  productBrand.value = product.brand;
+  productTitle.value = product.title;
+  productCategory.value = product.category;
+  productPrice.value = product.price;
+  productRating.value = product.rating;
+  productImage.value = product.image;
+
+  //change form heading
+  formTitle.textContent = "update product";
+
+  //show the form
+  productFormSection.hidden = false;
+
+  productFormSection.scrollIntoView({
+    behavior: "smooth",
+  });
+}
+
+//Delete product
+function deleteProduct(productId) {
+  const confirmDelete = confirm(
+    "Are you sure you want to delete this product?",
+  );
+  if (!confirmDelete) return;
+
+  const productIndex = products.findIndex(function (item) {
+    return item.id === productId;
+  });
+
+  if (productIndex !== -1) {
+    products.splice(productIndex, 1);
+  }
+
+  loadCategories();
+  applyFilters();
+
+  alert("Product deleted successfully!");
+}
+
+function closeForm() {
+  productForm.reset();
+  productFormSection.hidden = true;
+  editingProductId = null;
+}
+
+cancelProductButton.addEventListener("click", closeForm);
+closeProductForm.addEventListener("click", closeForm);
+//event listeners
+//here we applied event delegation
+productContainer.addEventListener("click", function (event) {
+  const button = event.target.closest("button");
+  if (!button) {
+    return;
+  }
+  const productId = Number(button.dataset.id);
+
+  if (button.classList.contains("edit-product")) {
+    editProduct(productId);
+  }
+  if (button.classList.contains("delete-product")) {
+    deleteProduct(productId);
+  }
+  if (button.classList.contains("add-to-cart")) {
+    addToCart(productId);
+  }
+});
+
 loadCategories();
 displayProducts(products);

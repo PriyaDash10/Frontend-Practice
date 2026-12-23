@@ -1,10 +1,15 @@
 let cart = [];
 const cartContainer=document.getElementById("cart-container");
-const cartSubTotal=document.getElementById("cartSubtotal")
+const cartCount=document.getElementById("cartCount");
+const cartSubTotal=document.getElementById("cartSubtotal");
+const dashboardSubtotal=document.getElementById("dashboardSubtotal");
+
 function addToCart(productId) {
   const product = products.find(function (item) {
     return item.id === productId;
   });
+
+  if(!product) return;
 
   const existingItem = cart.find(function (item) {
     return item.id === productId;
@@ -27,9 +32,25 @@ function addToCart(productId) {
 function renderCart(){
     cartContainer.innerHTML="";
 
+    const totalItems=cart.reduce(function (total,item){
+      return total+item.quantity;
+
+    },0);
+
+    cartCount.textContent=totalItems;
+
+    const subtotal=cart.reduce(function (total,item){
+        return total +item.price*item.quantity;
+    },0);
+
+    cartSubTotal.textContent=subtotal.toFixed(2);
+
+    if(dashboardSubtotal){
+      dashboardSubtotal.textContent=subtotal.toFixed(2);
+    }
+
     if(cart.length==0){
         cartContainer.textContent="Your cart is empty";
-        cartSubTotal.textContent="0.00";
         return;
     }
     cart.forEach(function (item){
@@ -53,7 +74,6 @@ function renderCart(){
         cartItem.appendChild(cartItem);
     });
 
-    const subtotal=cart.reduce(function (total,item){
-        return total +item.price*item.quantity;
-    })
+    
 }
+renderCart();

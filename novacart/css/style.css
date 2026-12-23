@@ -162,3 +162,182 @@ h1 {
         padding: 15px;
     }
 }
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(15,23,42,0.48);
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  z-index: 9999;
+
+ 
+}
+
+.modal-overlay[hidden]{
+  display: none !important;
+}
+
+.modal-box{
+  background: white;
+  width: 100%;
+  max-width:566px;
+  padding:25px;
+  border-radius: 12px;
+  max-height:90vh;
+  overflow-y: auto;
+  border-radius: 18px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.02);
+  animation: modalAppear 0.2s ease-out;
+}
+
+@keyframes modalAppear{
+  from{
+    opacity: 0;
+    transform: translateY(15px) scale(0.98);
+  }
+
+  to{
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-header{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 26px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.modal-header h2{
+  font-size: 21px;
+  font-weight: 700;
+  color: black;
+  margin: 0 0 5px;
+}
+.modal-header p{
+  font-size: 13px;
+  color: grey;
+  margin:0;
+
+}
+
+.close-modal{
+  background: transparent;
+  border: none;
+
+  font-size: 28px;
+  color: black;
+  cursor: pointer;
+  padding:0 3px;
+}
+.close-modal:hover{
+  color: black;
+}
+
+.productForm{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  padding: 26px;
+  
+}
+.form-group{
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.form-group label{
+  font-size: 13px;
+  font-weight: 600;
+
+  color: black;
+}
+
+.form-group input{
+  width: 100%;
+  box-sizing: border-box;
+  padding:13px 14px;
+  border: 1px solid black;
+  border-radius: 12px;
+  font-size: 13px;
+  color:black;
+  outline: none;
+  transition: border-color 0.2s,box-shadow 0.2s;
+}
+
+.form-group input::placeholder{
+  color: grey;
+}
+.form-group input:focus{
+  border-color:#5145e5;
+  box-shadow: 0 0 0 3px rgba(81,69,229,0.12);
+}
+
+.full-width{
+  grid-column:1/-1;
+}
+/* modal action button */
+.modal-actions{
+  grid-column:1/-1;
+
+  display: flex;
+  justify-content: flex-end;
+
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.modal-actions button{
+  padding: 13px 20px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+
+}
+#cancelProductButton {
+  background: white;
+  color: #374151;
+
+  border: 1px solid #d1d5db;
+}
+#cancelProductButton:hover {
+  background: #f3f4f6;
+}
+#saveProductButton {
+  background: #5145e5;
+  color: white;
+
+  border: 1px solid #5145e5;
+}
+#saveProductButton:hover {
+  background: #4338ca;
+}
+
+
+@media(max-width:550px){
+  .modal-box{
+    max-width: 100%;
+  }
+  #productForm{
+    grid-template-columns: 1fr;
+    padding: 20px;
+  }
+
+  .full-width,modal-actions{
+    grid-column: 1;
+  }
+
+  .modal-header{
+    padding: 20px;
+  }
+}
