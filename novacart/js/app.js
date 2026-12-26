@@ -93,9 +93,15 @@ function displayProducts(productList) {
     const image = document.createElement("img");
     image.src = product.image;
     image.alt = product.title;
+    image.loading = "lazy";
+
+    //product information container
+    const details = document.createElement("div");
+    details.classList.add("product-details");
 
     //product brand
     const brand = document.createElement("p");
+    brand.classList.add("product-brand");
     brand.textContent = product.brand;
 
     //product title
@@ -104,15 +110,22 @@ function displayProducts(productList) {
 
     //category
     const category = document.createElement("p");
+    category.classList.add("product-category");
     category.textContent = product.category;
 
     //product price
     const price = document.createElement("h2");
+    price.classList.add("product-price");
     price.textContent = `$${product.price.toFixed(2)}`;
 
     //Rating
     const rating = document.createElement("p");
-    rating.textContent = `${product.rating}`;
+    rating.classList.add("product-rating");
+    rating.textContent = `⭐ ${product.rating}`;
+
+    //buttons container
+    const actions=document.createElement("div");
+    actions.classList.add("product-actions");
 
     //add to cart button
     const addButton = document.createElement("button");
@@ -132,15 +145,24 @@ function displayProducts(productList) {
     deleteButton.classList.add("delete-product");
     deleteButton.dataset.id = product.id;
 
-    //append elements to card
-    card.appendChild(image);
-    card.appendChild(brand);
-    card.appendChild(title);
-    card.appendChild(price);
-    card.appendChild(addButton); //add to cart button appended
+     // Build product details
+    details.appendChild(brand);
+    details.appendChild(title);
+    details.appendChild(category);
+    details.appendChild(rating);
+    details.appendChild(price);
 
-    card.appendChild(editButton);
-    card.appendChild(deleteButton);
+      // Build buttons
+    actions.appendChild(addButton);
+    actions.appendChild(editButton);
+    actions.appendChild(deleteButton);
+
+    // Build card
+    card.appendChild(image);
+    card.appendChild(details);
+    card.appendChild(actions);
+
+
 
     productContainer.appendChild(card);
   });
@@ -243,7 +265,7 @@ cancelProductButton.addEventListener("click", function () {
   productFormSection.hidden = true;
   editingProductId = null;
 });
-//create and updatevproduct
+//create and updateproduct
 productForm.addEventListener("submit", function (event) {
   event.preventDefault();
   const productData = {
