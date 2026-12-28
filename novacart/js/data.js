@@ -1,4 +1,4 @@
-const products = [
+const defaultProducts = [
   {
     id: 1,
     brand: "ESSENCE",
@@ -130,3 +130,6 @@ const products = [
     image: "assets/wall-clock.jpg",
   },
 ];
+
+const products =
+  JSON.parse(localStorage.getItem("products")) || defaultProducts;

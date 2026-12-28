@@ -31,6 +31,10 @@ const closeProductForm = document.getElementById("closeProductForm");
 
 let editingProductId = null;
 
+function saveProducts() {
+  localStorage.setItem("products", JSON.stringify(products));
+}
+
 //load categories dynamically
 
 function loadCategories() {
@@ -124,14 +128,46 @@ function displayProducts(productList) {
     rating.textContent = `⭐ ${product.rating}`;
 
     //buttons container
-    const actions=document.createElement("div");
+    const actions = document.createElement("div");
     actions.classList.add("product-actions");
 
-    //add to cart button
-    const addButton = document.createElement("button");
-    addButton.textContent = "Add to cart";
-    addButton.classList.add("add-to-cart");
-    addButton.dataset.id = product.id;
+    //cart controls container
+    const cartControls = document.createElement("div");
+    cartControls.classList.add("cart-controls");
+
+    //checking whether the product already exist in cart
+    const cartItem = cart.find(function (item) {
+      return item.id == product.id;
+    });
+    if (cartItem) {
+      //minus button
+      const minusButton = document.createElement("button");
+      minusButton.textContent = "-";
+      minusButton.classList.add("decrease-quantity");
+      minusButton.dataset.id = product.id;
+
+      //for quantity
+      const quantity = document.createElement("span");
+      quantity.textContent = cartItem.quantity;
+
+      //plus button
+      const plusButton = document.createElement("button");
+      plusButton.textContent = "+";
+      plusButton.classList.add("increase-quantity");
+      plusButton.dataset.id = product.id;
+
+      cartControls.appendChild(minusButton);
+      cartControls.appendChild(quantity);
+      cartControls.appendChild(plusButton);
+    } else {
+      //Add to cart button
+      const addButton = document.createElement("button");
+      addButton.textContent = "Add to cart";
+      addButton.classList.add("add-to-cart");
+      addButton.dataset.id = product.id;
+
+      cartControls.appendChild(addButton)
+    }
 
     //edit button
     const editButton = document.createElement("button");
@@ -145,15 +181,15 @@ function displayProducts(productList) {
     deleteButton.classList.add("delete-product");
     deleteButton.dataset.id = product.id;
 
-     // Build product details
+    // Build product details
     details.appendChild(brand);
     details.appendChild(title);
     details.appendChild(category);
     details.appendChild(rating);
     details.appendChild(price);
 
-      // Build buttons
-    actions.appendChild(addButton);
+    // Build buttons
+    actions.appendChild(cartControls);
     actions.appendChild(editButton);
     actions.appendChild(deleteButton);
 
@@ -161,8 +197,6 @@ function displayProducts(productList) {
     card.appendChild(image);
     card.appendChild(details);
     card.appendChild(actions);
-
-
 
     productContainer.appendChild(card);
   });
@@ -304,7 +338,7 @@ productForm.addEventListener("submit", function (event) {
     }
     alert("Product updated successfully!");
   }
-
+  saveProducts();
   //reset form after saving
   productForm.reset();
   productFormSection.hidden = true;
@@ -357,6 +391,7 @@ function deleteProduct(productId) {
 
   if (productIndex !== -1) {
     products.splice(productIndex, 1);
+    saveProducts();
   }
 
   loadCategories();
@@ -390,6 +425,15 @@ productContainer.addEventListener("click", function (event) {
   }
   if (button.classList.contains("add-to-cart")) {
     addToCart(productId);
+    applyFilters();
+  }
+  if(button.classList.contains("increase-quantity")){
+    updateQuantity(productId,1);
+    applyFilters();
+  }
+  if(button.classList.contains("decrease-quantity")){
+    updateQuantity(productId,-1);
+    applyFilters();
   }
 });
 
